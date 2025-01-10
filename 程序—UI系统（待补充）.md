@@ -86,9 +86,10 @@ public class ExamplePanel : BasePanel
         Debug.Log("Panel Hidden");
     }
 }
+```
 
 
-# Unity UIManager 脚本文档
+# UIManager
 
 ## 概述
 `UIManager` 是一个用于管理 Unity 中 UI 面板的单例类，支持动态加载、显示、隐藏和销毁面板，并提供了层级管理和事件绑定功能。
