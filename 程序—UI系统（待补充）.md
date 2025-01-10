@@ -88,6 +88,141 @@ public class ExamplePanel : BasePanel
 }
 
 
+# Unity UIManager 脚本文档
+
+## 概述
+`UIManager` 是一个用于管理 Unity 中 UI 面板的单例类，支持动态加载、显示、隐藏和销毁面板，并提供了层级管理和事件绑定功能。
+
+---
+
+## 功能
+
+### 1. 面板管理
+- **显示面板**：
+  - 同步和异步加载支持。
+  - 自动挂载到指定的 UI 层级。
+  - 支持回调函数，便于在加载完成后执行逻辑。
+- **隐藏面板**：
+  - 支持隐藏或销毁面板。
+  - 保持面板状态，便于重复使用。
+- **获取面板实例**：
+  - 通过泛型方法 `GetPanel<T>()` 获取指定类型的面板实例。
+
+### 2. 层级管理
+- 提供 4 个 UI 层级：
+  - **Bottom**：底层 UI。
+  - **Middle**：中间层 UI。
+  - **Top**：顶层 UI。
+  - **System**：系统级 UI。
+- 层级之间相互独立，便于 UI 的分层管理。
+
+### 3. 自定义事件
+- 支持为 UI 控件添加自定义事件监听器，通过 `AddCustomEventListener` 方法动态绑定事件。
+
+---
+
+## 核心方法
+
+### `ShowPanel<T>(UILayerType layerType = UILayerType.Middle, UnityAction<T> callBack = null, bool isSync = true)`
+**描述**：显示指定类型的 UI 面板。
+- **参数**：
+  - `T`：继承自 `BasePanel` 的面板类型。
+  - `layerType`：目标面板所属的 UI 层级，默认为 `Middle`。
+  - `callBack`：加载完成后的回调函数。
+  - `isSync`：是否同步加载，默认为 `true`。
+- **逻辑**：
+  1. 若面板已加载，则直接显示。
+  2. 若面板未加载，则根据 `isSync` 参数同步或异步加载。
+
+### `HidePanel<T>(bool isDestory = false)`
+**描述**：隐藏指定类型的 UI 面板。
+- **参数**：
+  - `T`：继承自 `BasePanel` 的面板类型。
+  - `isDestory`：是否销毁面板，默认为 `false`。
+- **逻辑**：
+  1. 若 `isDestory` 为 `true`，则销毁面板实例并从管理字典中移除。
+  2. 否则，仅隐藏面板。
+
+### `GetPanel<T>(UnityAction<T> callBack)`
+**描述**：获取已加载的面板实例。
+- **参数**：
+  - `T`：继承自 `BasePanel` 的面板类型。
+  - `callBack`：获取成功后的回调函数。
+- **逻辑**：
+  - 若面板已加载且未隐藏，则直接调用回调函数。
+  - 否则，将回调函数添加到队列中，待面板加载后执行。
+
+### `AddCustomEventListener(UIBehaviour control, EventTriggerType type, UnityAction<BaseEventData> callBack)`
+**描述**：为指定的 UI 控件动态绑定事件。
+- **参数**：
+  - `control`：目标 UI 控件。
+  - `type`：事件类型（如 `PointerClick`, `Drag` 等）。
+  - `callBack`：事件触发后的回调函数。
+- **逻辑**：
+  1. 检查控件是否已有 `EventTrigger` 组件，若无则添加。
+  2. 为事件类型创建新的 `EventTrigger.Entry`，并绑定回调函数。
+  3. 将事件添加到控件的触发器列表中。
+
+---
+
+## 数据成员
+
+### 核心组件
+- `uiCamera`：UI 专用摄像机。
+- `uiCanvas`：根画布，管理所有 UI 层级。
+- `uiEventSystem`：事件系统，处理 UI 的交互。
+
+### UI 层级
+- `bottomLayer`：底层 UI 的父节点。
+- `middleLayer`：中间层 UI 的父节点。
+- `topLayer`：顶层 UI 的父节点。
+- `systemLayer`：系统级 UI 的父节点。
+
+### 面板管理
+- `panelDic`：字典存储所有加载的面板。
+  - 键：面板类型名称。
+  - 值：`PanelInfo` 类，记录面板实例、回调函数和状态。
+
+---
+
+## 使用示例
+
+### 显示面板
+```csharp
+UIManager.Instance.ShowPanel<MainMenuPanel>(UILayerType.Top, (panel) =>
+{
+    panel.Initialize();
+});
+```
+
+### 隐藏面板
+```csharp
+UIManager.Instance.HidePanel<MainMenuPanel>();
+```
+
+### 添加自定义事件
+```csharp
+Button startButton = UIManager.Instance.GetPanel<MainMenuPanel>().GetControl<Button>("StartButton");
+UIManager.AddCustomEventListener(startButton, EventTriggerType.PointerClick, (eventData) =>
+{
+    Debug.Log("Start button clicked!");
+});
+```
+
+---
+
+## 注意事项
+1. **资源路径**：所有 UI 资源需存放在 `Resources/Prefabs/UI` 文件夹中，文件名与面板类名一致。
+2. **层级结构**：`Canvas` 下需包含 `Bottom`, `Middle`, `Top`, `System` 四个子节点。
+3. **事件系统**：需确保 `EventSystem` 存在于场景中，或由 `UIManager` 自动加载。
+
+---
+
+## 待扩展功能
+1. 支持动态调整层级顺序。
+2. 添加面板状态管理（如最小化、全屏化）。
+3. 优化异步加载的性能与错误处理。
+
 # 卡牌/角色UI 共同的基类 EntityUIBase
 
 EntityUI功能
